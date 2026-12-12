@@ -17,9 +17,9 @@ enum PetScene: String, CaseIterable, Codable {
 
     var subtitle: String {
         switch self {
-        case .home: return "客厅 · 悠闲陪伴 · 冬天 · 夜晚 · 晴天"
-        case .garden: return "花园 · 晒太阳打滚 · 冬天 · 白天 · 晴天"
-        case .town: return "小镇 · 散步逛街 · 冬天 · 夜晚 · 晴天"
+        case .home: return "客厅 · 悠闲陪伴"
+        case .garden: return "花园 · 晒太阳打滚"
+        case .town: return "小镇 · 黄昏散步"
         }
     }
     var backgroundName: String {

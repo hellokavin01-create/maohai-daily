@@ -1,7 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// 星星真照片伪3D形象：呼吸、拖动倾斜视差、跳跃、地面阴影。
+/// 星星真照片伪3D形象：TimelineView 驱动呼吸/摇摆/歪头/走路弹跳，
+/// 拖动 3D 倾斜 + 背景反向视差（parallaxX 回传给父视图）。
 struct XingxingPhotoView: View {
     var pose: String = "stand"
     var isSleeping: Bool = false
@@ -11,15 +12,18 @@ struct XingxingPhotoView: View {
     var walkToken: Int = 0
     var targetX: CGFloat = 0
     var runToken: Int = 0
+    var dogHeight: CGFloat = 300
+    @Binding var parallaxX: CGFloat
 
-    @State private var breathing: Bool = false
     @State private var bounceY: CGFloat = 0
     @State private var tilt: CGSize = .zero
     @State private var showHearts: Bool = false
     @State private var showBall: Bool = false
     @State private var ballOffset: CGSize = CGSize(width: 140, height: -30)
-    @State private var headTilt: Double = 0
+    @State private var wiggle: Double = 0
     @State private var dogX: CGFloat = 0
+    @State private var walkingUntil: Date = .distantPast
+    @State private var walkDirection: CGFloat = 1
 
     private var imageName: String {
         if isSleeping || pose == "sleep" { return "xingxing_sleep" }
@@ -34,82 +38,104 @@ struct XingxingPhotoView: View {
     }
 
     var body: some View {
-        ZStack {
-            // 地面椭圆阴影，随跳跃缩小变淡
-            Ellipse()
-                .fill(Color.black.opacity(bounceY < -4 ? 0.16 : 0.30))
-                .frame(width: bounceY < -4 ? 150 : 205, height: 30)
-                .blur(radius: 7)
-                .offset(x: dogX, y: 158)
-                .animation(.spring(response: 0.32, dampingFraction: 0.6), value: bounceY)
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            let calm: Double = isSleeping ? 0.35 : 1.0
+            // 呼吸：约 3.2 秒一个周期，睡觉更慢更浅
+            let breath = 1.0 + 0.016 * calm * sin(t * 2 * .pi / (isSleeping ? 4.6 : 3.2))
+            // 身体左右轻摇（锚点在脚底）
+            let sway = 1.1 * calm * sin(t * 2 * .pi / 5.4)
+            // 偶尔歪头：每 7 秒一次小角度弹性倾斜
+            let headPhase = sin(t * 2 * .pi / 7.0)
+            let headTilt = 3.6 * calm * pow(max(0, headPhase), 6) * (sin(t * 2 * .pi / 14.0) > 0 ? 1 : -1)
+            // 待机缓慢上下浮动
+            let bob = CGFloat(2.6 * calm * sin(t * 2 * .pi / 2.8))
+            // 走路弹跳 + 前倾
+            let walking = Date() < walkingUntil && !isSleeping
+            let walkBounce = walking ? CGFloat(-abs(sin(t * 9.0)) * 11) : 0
+            let walkLean = walking ? Double(walkDirection) * 2.6 : 0
+            let lift = bounceY + walkBounce
+            let shadowScale = max(0.55, 1.0 + lift / 90.0)
 
-            if let img = uiImage {
-                Image(uiImage: img)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: isSleeping ? 315 : 272, height: 322)
-                    .scaleEffect(breathing ? 1.018 : 0.992, anchor: .bottom)
-                    .rotationEffect(.degrees(headTilt), anchor: .bottom)
-                    .rotation3DEffect(.degrees(Double(tilt.width) / 9), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
-                    .rotation3DEffect(.degrees(Double(-tilt.height) / 14), axis: (x: 1, y: 0, z: 0), perspective: 0.55)
-                    .offset(x: dogX + tilt.width * 0.35, y: bounceY + tilt.height * 0.18)
-                    .shadow(color: .black.opacity(0.28), radius: 13, x: 0, y: 12)
-                    .animation(.easeInOut(duration: 0.22), value: imageName)
-            } else {
-                GoldenRetrieverView(isSleeping: isSleeping, bounceToken: bounceToken,
-                                    heartToken: heartToken, ballToken: ballToken)
-                    .offset(x: dogX, y: bounceY)
-            }
+            ZStack {
+                // 地面椭圆阴影，随跳跃/走路缩小变淡，融合背景
+                Ellipse()
+                    .fill(Color.black.opacity(0.30 * Double(shadowScale)))
+                    .frame(width: dogHeight * 0.62 * shadowScale, height: 26)
+                    .blur(radius: 7)
+                    .offset(x: dogX, y: dogHeight * 0.50)
 
-            if showHearts {
-                ZStack {
-                    Text("❤️").font(.system(size: 30)).offset(x: dogX - 95, y: -125)
-                    Text("💛").font(.system(size: 24)).offset(x: dogX + 95, y: -105)
-                    Text("🧡").font(.system(size: 26)).offset(x: dogX + 62, y: -165)
-                    Text("💙").font(.system(size: 20)).offset(x: dogX - 62, y: -172)
+                if let img = uiImage {
+                    Image(uiImage: img)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: isSleeping ? dogHeight * 1.25 : dogHeight * 0.86,
+                               height: dogHeight)
+                        .scaleEffect(x: 2 - breath, y: breath, anchor: .bottom)
+                        .rotationEffect(.degrees(sway + headTilt + walkLean + wiggle), anchor: .bottom)
+                        .rotation3DEffect(.degrees(Double(tilt.width) / 5.5), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
+                        .rotation3DEffect(.degrees(Double(-tilt.height) / 10), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
+                        .offset(x: dogX + tilt.width * 0.4, y: lift + bob + tilt.height * 0.2)
+                        .shadow(color: .black.opacity(0.28), radius: 13, x: 0, y: 12)
+                        .animation(.easeInOut(duration: 0.22), value: imageName)
+                } else {
+                    GoldenRetrieverView(isSleeping: isSleeping, bounceToken: bounceToken,
+                                        heartToken: heartToken, ballToken: ballToken)
+                        .offset(x: dogX, y: lift + bob)
                 }
-                .transition(.opacity)
+
+                if showHearts {
+                    ZStack {
+                        Text("❤️").font(.system(size: 30)).offset(x: dogX - 95, y: -dogHeight * 0.42)
+                        Text("💛").font(.system(size: 24)).offset(x: dogX + 95, y: -dogHeight * 0.36)
+                        Text("🧡").font(.system(size: 26)).offset(x: dogX + 62, y: -dogHeight * 0.56)
+                        Text("💙").font(.system(size: 20)).offset(x: dogX - 62, y: -dogHeight * 0.58)
+                    }
+                    .transition(.opacity)
+                }
+                if showBall {
+                    Text("🎾").font(.system(size: 44)).offset(ballOffset)
+                }
+                if isSleeping {
+                    Text("💤").font(.system(size: 40)).offset(x: dogX + 112, y: -dogHeight * 0.44)
+                }
             }
-            if showBall {
-                Text("🎾").font(.system(size: 44)).offset(ballOffset)
-            }
-            if isSleeping {
-                Text("💤").font(.system(size: 40)).offset(x: dogX + 112, y: -128)
-            }
+            .frame(width: 330, height: dogHeight + 30)
         }
-        .frame(width: 340, height: 340)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: 8)
                 .onChanged { v in
-                    tilt = CGSize(width: max(-70, min(70, v.translation.width)),
-                                  height: max(-45, min(45, v.translation.height)))
+                    tilt = CGSize(width: max(-80, min(80, v.translation.width)),
+                                  height: max(-50, min(50, v.translation.height)))
+                    parallaxX = tilt.width
                 }
                 .onEnded { _ in
-                    withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) { tilt = .zero }
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) {
+                        tilt = .zero
+                        parallaxX = 0
+                    }
                 }
         )
-        .onAppear {
-            withAnimation(.easeInOut(duration: 1.55).repeatForever(autoreverses: true)) {
-                breathing = true
-            }
-        }
         .onChange(of: targetX) { x in
-            withAnimation(.spring(response: 0.75, dampingFraction: 0.72)) { dogX = x }
+            walkDirection = x >= dogX ? 1 : -1
+            let distance = abs(x - dogX)
+            walkingUntil = Date().addingTimeInterval(max(0.35, Double(distance) / 160.0))
+            withAnimation(.spring(response: 0.75, dampingFraction: 0.78)) { dogX = x }
         }
         .onChange(of: bounceToken) { _ in jump(height: -27) }
         .onChange(of: runToken) { _ in
+            walkingUntil = Date().addingTimeInterval(0.8)
             jump(height: -46)
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.5)) { headTilt = -4 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.5)) { headTilt = 0 }
-            }
         }
         .onChange(of: heartToken) { _ in
             showHearts = true
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) { headTilt = 5 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.65) {
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) { headTilt = 0 }
+            jump(height: -20)
+            // 摸摸时快速抖动
+            for (i, angle) in [4.5, -4.5, 3.0, -2.0, 0.0].enumerated() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.09) {
+                    withAnimation(.spring(response: 0.16, dampingFraction: 0.5)) { wiggle = angle }
+                }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { showHearts = false }
         }
@@ -117,7 +143,7 @@ struct XingxingPhotoView: View {
             showBall = true
             ballOffset = CGSize(width: 155, height: -55)
             withAnimation(.easeIn(duration: 0.45)) {
-                ballOffset = CGSize(width: dogX + 42, height: 105)
+                ballOffset = CGSize(width: dogX + 42, height: dogHeight * 0.36)
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { showBall = false }
         }

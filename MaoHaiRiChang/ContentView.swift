@@ -22,6 +22,7 @@ struct ContentView: View {
     @State private var dogTargetX: CGFloat = 0
     @State private var runToken = 0
     @State private var lastTapTime = Date.distantPast
+    @State private var parallaxX: CGFloat = 0
     private let tickTimer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
     private let brown = Color(red: 0.36, green: 0.25, blue: 0.16)
     private let cream = Color(red: 1.0, green: 0.97, blue: 0.91)
@@ -31,13 +32,14 @@ struct ContentView: View {
             LinearGradient(colors: [Color(red: 0.99, green: 0.93, blue: 0.82),
                                     Color(red: 0.96, green: 0.86, blue: 0.70)],
                            startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-            VStack(spacing: 10) {
+            GeometryReader { rootGeo in
+            VStack(spacing: 8) {
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 12) {
+                    VStack(spacing: 10) {
                         header
                         if tab == .home || tab == .walk {
                             sceneRow
-                            stage
+                            stage(height: min(430, max(258, rootGeo.size.height * 0.42)))
                             statsCard
                         } else if tab == .profile {
                             profilePage
@@ -47,9 +49,11 @@ struct ContentView: View {
                             dailyPage
                         }
                     }
-                    .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 14)
+                    .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 10)
+                    .frame(width: rootGeo.size.width)
                 }
-                tabBar.padding(.horizontal, 16).padding(.bottom, 8)
+                tabBar.padding(.horizontal, 12).padding(.bottom, 6)
+            }
             }
         }
         .onReceive(tickTimer) { _ in store.tick() }
@@ -66,18 +70,18 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("XINGXING DAILY").font(.system(size: 11, weight: .bold)).tracking(2)
                     .foregroundColor(brown.opacity(0.65))
-                Text("星星日常 ✨").font(.system(size: 32, weight: .heavy, design: .rounded)).foregroundColor(brown)
-                Text("一起，把日子过成喜欢的样子").font(.system(size: 14, weight: .medium)).foregroundColor(brown.opacity(0.8))
+                Text("星星日常 ✨").font(.system(size: 27, weight: .heavy, design: .rounded)).foregroundColor(brown)
+                Text("一起，把日子过成喜欢的样子").font(.system(size: 12.5, weight: .medium)).foregroundColor(brown.opacity(0.8))
                 pill("☀️ 冬天 · 晴天")
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 7) {
                 HStack(spacing: 5) {
-                    Text("🐾"); Text("\(store.state.coins)").font(.system(size: 15, weight: .bold, design: .rounded))
+                    Text("🐾"); Text("\(store.state.coins)").font(.system(size: 16, weight: .heavy, design: .rounded)).foregroundColor(brown)
                     Image(systemName: "plus.circle.fill").foregroundColor(Color(red: 0.85, green: 0.55, blue: 0.22))
                 }.modifier(PillStyle())
                 HStack(spacing: 5) {
-                    Text("💎"); Text("\(store.state.diamonds)").font(.system(size: 15, weight: .bold, design: .rounded))
+                    Text("💎"); Text("\(store.state.diamonds)").font(.system(size: 16, weight: .heavy, design: .rounded)).foregroundColor(brown)
                     Image(systemName: "minus.circle.fill").foregroundColor(.gray)
                 }.modifier(PillStyle())
             }
@@ -91,50 +95,60 @@ struct ContentView: View {
 
     private var sceneRow: some View {
         HStack(spacing: 8) {
-            HStack(spacing: 4) {
+            HStack(spacing: 2) {
                 ForEach(PetScene.allCases, id: \.self) { scene in
                     Button { store.switchScene(scene) } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: scene.icon).font(.system(size: 12, weight: .bold))
-                            Text(scene.rawValue).font(.system(size: 14, weight: .bold))
+                        HStack(spacing: 3) {
+                            Image(systemName: scene.icon).font(.system(size: 11, weight: .bold))
+                            Text(scene.rawValue).font(.system(size: 13, weight: .bold))
+                                .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                         }
-                        .padding(.horizontal, 12).padding(.vertical, 8)
+                        .frame(maxWidth: .infinity).padding(.vertical, 8)
                         .background(store.state.scene == scene ? brown : Color.clear)
                         .foregroundColor(store.state.scene == scene ? cream : brown)
                         .clipShape(Capsule())
                     }
                 }
             }
-            .padding(4).background(Color.white.opacity(0.78)).clipShape(Capsule())
-            Spacer()
+            .padding(3).background(Color.white.opacity(0.78)).clipShape(Capsule())
+            .frame(maxWidth: .infinity)
             Button { draftName = store.state.name; showRename = true } label: {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("🐾 \(store.state.name) 💙💛").font(.system(size: 15, weight: .heavy, design: .rounded))
-                    Text("金毛寻回犬 · Lv.\(store.state.level)").font(.system(size: 11, weight: .semibold)).foregroundColor(brown.opacity(0.7))
+                    Text("🐾 \(store.state.name) 💙💛").font(.system(size: 14, weight: .heavy, design: .rounded))
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                    Text("金毛寻回犬 · Lv.\(store.state.level)").font(.system(size: 10.5, weight: .semibold)).foregroundColor(brown.opacity(0.7))
+                        .lineLimit(1)
                 }.foregroundColor(brown)
             }
-            .padding(.horizontal, 13).padding(.vertical, 7)
+            .frame(width: 128)
+            .padding(.horizontal, 10).padding(.vertical, 7)
             .background(Color.white.opacity(0.88)).clipShape(Capsule())
         }
     }
 
     // MARK: 舞台
-    private var stage: some View {
+    private func stage(height: CGFloat) -> some View {
         GeometryReader { geo in
             ZStack {
-                backgroundImage
+                backgroundImage.frame(width: geo.size.width, height: geo.size.height).clipped()
                 // 暗角 + 底部渐变，前景和文字更突出
                 LinearGradient(colors: [.black.opacity(0.10), .clear, .black.opacity(0.34)],
                                startPoint: .top, endPoint: .bottom)
                 VStack {
-                    HStack(alignment: .top) {
-                        pill(store.state.scene.subtitle).font(.system(size: 11))
-                        Spacer()
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(store.state.scene.subtitle)
+                            .font(.system(size: 11, weight: .semibold)).foregroundColor(brown)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .background(Color.white.opacity(0.78)).clipShape(Capsule())
+                            .frame(maxWidth: geo.size.width * 0.44, alignment: .leading)
+                        Spacer(minLength: 0)
                         Text(store.speech)
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
                             .foregroundColor(brown).multilineTextAlignment(.center)
-                            .frame(maxWidth: 168)
-                            .padding(.horizontal, 13).padding(.vertical, 9)
+                            .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: geo.size.width * 0.40)
+                            .padding(.horizontal, 11).padding(.vertical, 8)
                             .background(Color.white.opacity(0.94))
                             .clipShape(RoundedRectangle(cornerRadius: 17))
                             .shadow(color: .black.opacity(0.12), radius: 5, y: 2)
@@ -154,8 +168,9 @@ struct ContentView: View {
                 XingxingPhotoView(pose: store.pose, isSleeping: store.isSleeping,
                                   bounceToken: store.bounceToken, heartToken: store.heartToken,
                                   ballToken: store.ballToken, walkToken: store.walkToken,
-                                  targetX: dogTargetX, runToken: runToken)
-                    .offset(y: 42)
+                                  targetX: dogTargetX, runToken: runToken,
+                                  dogHeight: min(300, height * 0.82), parallaxX: $parallaxX)
+                    .offset(y: height * 0.10)
                 // 右侧竖排按钮
                 VStack(spacing: 10) {
                     sideButton("摸摸", "heart.fill") { store.perform(.pet) }
@@ -164,7 +179,7 @@ struct ContentView: View {
                     sideButton(store.isSleeping ? "叫醒" : "休息", store.isSleeping ? "sun.max.fill" : "moon.fill") { store.perform(.rest) }
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.trailing, 12).offset(y: 58)
+                .padding(.trailing, 12).offset(y: height * 0.13)
             }
             .clipShape(RoundedRectangle(cornerRadius: 28))
             .shadow(color: .black.opacity(0.16), radius: 10, y: 4)
@@ -180,13 +195,13 @@ struct ContentView: View {
                 store.walk()
             })
         }
-        .frame(height: 492)
+        .frame(height: height)
     }
 
     @ViewBuilder private var backgroundImage: some View {
         if let img = loadImage(store.state.scene.backgroundName, ext: "jpg") {
             Image(uiImage: img).resizable().scaledToFill()
-                .scaleEffect(1.06).offset(x: -dogTargetX * 0.06)
+                .scaleEffect(1.10).offset(x: -dogTargetX * 0.06 - parallaxX * 0.22)
                 .animation(.spring(response: 0.8, dampingFraction: 0.8), value: dogTargetX)
         } else {
             LinearGradient(colors: store.state.scene.skyColors, startPoint: .top, endPoint: .bottom)
@@ -201,9 +216,9 @@ struct ContentView: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: icon).font(.system(size: 14, weight: .bold))
-                Text(title).font(.system(size: 15, weight: .bold, design: .rounded))
+                Text(title).font(.system(size: 14, weight: .bold, design: .rounded)).lineLimit(1).fixedSize(horizontal: true, vertical: false)
             }
-            .foregroundColor(brown).frame(width: 82)
+            .foregroundColor(brown).frame(width: 78)
             .padding(.vertical, 11)
             .background(cream.opacity(0.94)).clipShape(Capsule())
             .shadow(color: .black.opacity(0.14), radius: 5, y: 2)
@@ -212,8 +227,8 @@ struct ContentView: View {
 
     // MARK: 状态卡
     private var statsCard: some View {
-        VStack(spacing: 11) {
-            HStack(spacing: 18) {
+        VStack(spacing: 8) {
+            HStack(spacing: 14) {
                 VStack(spacing: 11) {
                     statBar("⭐ 经验", store.state.levelProgress * 100, "\(store.state.experience % 100)", .yellow)
                     statBar("🍖 饱足", store.state.fullness, "\(Int(store.state.fullness))", .orange)
@@ -234,7 +249,7 @@ struct ContentView: View {
                 attr("🌱 温柔", store.state.gentleness)
             }
         }
-        .padding(17)
+        .padding(14)
         .background(Color(red: 0.28, green: 0.20, blue: 0.14).opacity(0.96))
         .clipShape(RoundedRectangle(cornerRadius: 24))
         .shadow(color: .black.opacity(0.14), radius: 8, y: 3)
