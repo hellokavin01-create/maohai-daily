@@ -36,6 +36,16 @@ def star_points(cx, cy, r_outer, r_inner, rotation=-math.pi / 2):
 
 
 def main():
+    root0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    src_icon = os.path.join(root0, "MaoHaiRiChang", "Resources", "xingxing_icon.png")
+    if os.path.exists(src_icon):
+        from PIL import Image as _Image
+        out0 = os.path.join(root0, "MaoHaiRiChang", "Assets.xcassets", "AppIcon.appiconset", "AppIcon-1024.png")
+        os.makedirs(os.path.dirname(out0), exist_ok=True)
+        _Image.open(src_icon).convert("RGB").resize((1024, 1024)).save(out0, "PNG")
+        print(f"icon copied from real photo: {out0}")
+        return
+
     img = Image.new("RGB", (W, W), (255, 243, 214))  # 奶油底
     d = ImageDraw.Draw(img)
 

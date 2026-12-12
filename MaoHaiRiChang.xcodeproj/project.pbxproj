@@ -12,6 +12,14 @@
 		AA0000000000000000000003 /* PetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000003 /* PetStore.swift */; };
 		AA0000000000000000000004 /* GoldenRetrieverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000004 /* GoldenRetrieverView.swift */; };
 		AA0000000000000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000005 /* Assets.xcassets */; };
+		AA0000000000000000000010 /* xingxing_stand.png in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000010 /* xingxing_stand.png */; };
+		AA0000000000000000000011 /* xingxing_sit.png in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000011 /* xingxing_sit.png */; };
+		AA0000000000000000000012 /* xingxing_sleep.png in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000012 /* xingxing_sleep.png */; };
+		AA0000000000000000000013 /* bg_home.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000013 /* bg_home.jpg */; };
+		AA0000000000000000000014 /* bg_garden.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000014 /* bg_garden.jpg */; };
+		AA0000000000000000000015 /* bg_town.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000015 /* bg_town.jpg */; };
+		AA0000000000000000000016 /* xingxing_icon.png in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000016 /* xingxing_icon.png */; };
+		AA0000000000000000000017 /* XingxingPhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000017 /* XingxingPhotoView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +29,14 @@
 		AB0000000000000000000004 /* GoldenRetrieverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldenRetrieverView.swift; sourceTree = "<group>"; };
 		AB0000000000000000000005 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AB0000000000000000000006 /* MaoHaiRiChang.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MaoHaiRiChang.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB0000000000000000000010 /* xingxing_stand.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = xingxing_stand.png; sourceTree = "<group>"; };
+		AB0000000000000000000011 /* xingxing_sit.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = xingxing_sit.png; sourceTree = "<group>"; };
+		AB0000000000000000000012 /* xingxing_sleep.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = xingxing_sleep.png; sourceTree = "<group>"; };
+		AB0000000000000000000013 /* bg_home.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bg_home.jpg; sourceTree = "<group>"; };
+		AB0000000000000000000014 /* bg_garden.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bg_garden.jpg; sourceTree = "<group>"; };
+		AB0000000000000000000015 /* bg_town.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bg_town.jpg; sourceTree = "<group>"; };
+		AB0000000000000000000016 /* xingxing_icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = xingxing_icon.png; sourceTree = "<group>"; };
+		AB0000000000000000000017 /* XingxingPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XingxingPhotoView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,8 +66,24 @@
 				AB0000000000000000000003 /* PetStore.swift */,
 				AB0000000000000000000004 /* GoldenRetrieverView.swift */,
 				AB0000000000000000000005 /* Assets.xcassets */,
+				AB0000000000000000000017 /* XingxingPhotoView.swift */,
+				AC0000000000000000000004 /* Resources */,
 			);
 			path = MaoHaiRiChang;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000004 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000010 /* xingxing_stand.png */,
+				AB0000000000000000000011 /* xingxing_sit.png */,
+				AB0000000000000000000012 /* xingxing_sleep.png */,
+				AB0000000000000000000013 /* bg_home.jpg */,
+				AB0000000000000000000014 /* bg_garden.jpg */,
+				AB0000000000000000000015 /* bg_town.jpg */,
+				AB0000000000000000000016 /* xingxing_icon.png */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		AC0000000000000000000003 /* Products */ = {
@@ -121,6 +153,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000005 /* Assets.xcassets in Resources */,
+				AA0000000000000000000010 /* xingxing_stand.png in Resources */,
+				AA0000000000000000000011 /* xingxing_sit.png in Resources */,
+				AA0000000000000000000012 /* xingxing_sleep.png in Resources */,
+				AA0000000000000000000013 /* bg_home.jpg in Resources */,
+				AA0000000000000000000014 /* bg_garden.jpg in Resources */,
+				AA0000000000000000000015 /* bg_town.jpg in Resources */,
+				AA0000000000000000000016 /* xingxing_icon.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -135,6 +174,7 @@
 				AA0000000000000000000002 /* ContentView.swift in Sources */,
 				AA0000000000000000000003 /* PetStore.swift in Sources */,
 				AA0000000000000000000004 /* GoldenRetrieverView.swift in Sources */,
+				AA0000000000000000000017 /* XingxingPhotoView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -199,7 +239,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "毛孩日常";
+				INFOPLIST_KEY_CFBundleDisplayName = "星星日常";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -225,7 +265,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "毛孩日常";
+				INFOPLIST_KEY_CFBundleDisplayName = "星星日常";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

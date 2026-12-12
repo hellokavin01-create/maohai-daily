@@ -51,3 +51,10 @@ MaoHaiRiChang/
   Assets.xcassets/                图标与强调色
 .github/workflows/build-ipa.yml   GitHub Actions 编译未签名 IPA
 ```
+
+## 星星照片版（v2）
+- App 显示名「星星日常」，图标为星星正面大头照（MaoHaiRiChang/Resources/xingxing_icon.png，CI 由 scripts/make_icon.py 复制到 AppIcon）。
+- 星星形象为真照片抠图伪3D：Resources/xingxing_stand.png / xingxing_sit.png / xingxing_sleep.png。
+- 写实背景：Resources/bg_home.jpg / bg_garden.jpg / bg_town.jpg（取自星星照片场景）。
+- 以上 7 个二进制文件需单独上传到仓库 MaoHaiRiChang/Resources/ 对应路径后重新编译。
+- 布局参考图：顶部标题/金币钻石、场景胶囊+名片、右侧竖排互动按钮、深棕状态卡、底部五 Tab（小窝/散步/毛孩/商店/日常），商店与每日任务可实际运作并存档。

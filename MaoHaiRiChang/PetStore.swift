@@ -17,10 +17,13 @@ enum PetScene: String, CaseIterable, Codable {
 
     var subtitle: String {
         switch self {
-        case .home: return "客厅 · 悠闲陪伴"
-        case .garden: return "花园 · 晒太阳打滚"
-        case .town: return "小镇 · 散步逛街"
+        case .home: return "客厅 · 悠闲陪伴 · 冬天 · 夜晚 · 晴天"
+        case .garden: return "花园 · 晒太阳打滚 · 冬天 · 白天 · 晴天"
+        case .town: return "小镇 · 散步逛街 · 冬天 · 夜晚 · 晴天"
         }
+    }
+    var backgroundName: String {
+        switch self { case .home: return "bg_home"; case .garden: return "bg_garden"; case .town: return "bg_town" }
     }
 
     var skyColors: [Color] {
@@ -66,6 +69,21 @@ struct PetState: Codable {
     var sceneRaw: String = PetScene.home.rawValue
     var lastSeen: Date = Date()
     var totalInteractions: Int = 0
+    var diamonds: Int = 41
+    var grooming: Double = 69
+    var stamina: Int = 181
+    var intelligence: Int = 51
+    var activity: Int = 28
+    var charm: Int = 100
+    var gentleness: Int = 85
+    var dailyDate: String = ""
+    var dailyPet: Int = 0
+    var dailyFeed: Int = 0
+    var dailyBall: Int = 0
+    var dailyWalk: Int = 0
+    var claimedTasks: [String] = []
+    var foodCount: Int = 0
+    var toyCount: Int = 0
 
     var level: Int { experience / 100 + 1 }
     var levelProgress: Double { Double(experience % 100) / 100.0 }
@@ -73,6 +91,36 @@ struct PetState: Codable {
     var scene: PetScene {
         get { PetScene(rawValue: sceneRaw) ?? .home }
         set { sceneRaw = newValue.rawValue }
+    }
+    enum CodingKeys: String, CodingKey { case name, experience, fullness, energy, intimacy, happiness, coins, sceneRaw, lastSeen, totalInteractions, diamonds, grooming, stamina, intelligence, activity, charm, gentleness, dailyDate, dailyPet, dailyFeed, dailyBall, dailyWalk, claimedTasks, foodCount, toyCount }
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? "星星"
+        experience = try c.decodeIfPresent(Int.self, forKey: .experience) ?? 0
+        fullness = try c.decodeIfPresent(Double.self, forKey: .fullness) ?? 80
+        energy = try c.decodeIfPresent(Double.self, forKey: .energy) ?? 80
+        intimacy = try c.decodeIfPresent(Double.self, forKey: .intimacy) ?? 30
+        happiness = try c.decodeIfPresent(Double.self, forKey: .happiness) ?? 75
+        coins = try c.decodeIfPresent(Int.self, forKey: .coins) ?? 120
+        sceneRaw = try c.decodeIfPresent(String.self, forKey: .sceneRaw) ?? PetScene.home.rawValue
+        lastSeen = try c.decodeIfPresent(Date.self, forKey: .lastSeen) ?? Date()
+        totalInteractions = try c.decodeIfPresent(Int.self, forKey: .totalInteractions) ?? 0
+        diamonds = try c.decodeIfPresent(Int.self, forKey: .diamonds) ?? 41
+        grooming = try c.decodeIfPresent(Double.self, forKey: .grooming) ?? 69
+        stamina = try c.decodeIfPresent(Int.self, forKey: .stamina) ?? 181
+        intelligence = try c.decodeIfPresent(Int.self, forKey: .intelligence) ?? 51
+        activity = try c.decodeIfPresent(Int.self, forKey: .activity) ?? 28
+        charm = try c.decodeIfPresent(Int.self, forKey: .charm) ?? 100
+        gentleness = try c.decodeIfPresent(Int.self, forKey: .gentleness) ?? 85
+        dailyDate = try c.decodeIfPresent(String.self, forKey: .dailyDate) ?? ""
+        dailyPet = try c.decodeIfPresent(Int.self, forKey: .dailyPet) ?? 0
+        dailyFeed = try c.decodeIfPresent(Int.self, forKey: .dailyFeed) ?? 0
+        dailyBall = try c.decodeIfPresent(Int.self, forKey: .dailyBall) ?? 0
+        dailyWalk = try c.decodeIfPresent(Int.self, forKey: .dailyWalk) ?? 0
+        claimedTasks = try c.decodeIfPresent([String].self, forKey: .claimedTasks) ?? []
+        foodCount = try c.decodeIfPresent(Int.self, forKey: .foodCount) ?? 0
+        toyCount = try c.decodeIfPresent(Int.self, forKey: .toyCount) ?? 0
     }
 }
 
@@ -88,6 +136,8 @@ final class PetStore: ObservableObject {
     @Published var bounceToken: Int = 0        // 触发跳跃动画
     @Published var heartToken: Int = 0         // 触发爱心动画
     @Published var ballToken: Int = 0          // 触发玩球动画
+    @Published var pose: String = "stand"      // stand / sit / sleep
+    @Published var walkToken: Int = 0
 
     private let storageKey = "maohai.petState.v1"
     private var lastTick: Date = Date()
@@ -100,6 +150,7 @@ final class PetStore: ObservableObject {
             state = PetState()
         }
         applyOfflineDecay()
+        resetDailyIfNeeded()
         refreshSpeechForMood()
     }
 
@@ -161,6 +212,7 @@ final class PetStore: ObservableObject {
             gainExperience(6)
             heartToken += 1
             bounceToken += 1
+            state.dailyPet += 1; state.gentleness += 1; state.charm += 1
             speech = pick(["好舒服呀，再摸摸星星嘛～",
                            "嘿嘿，主人的手最温暖了！",
                            "汪汪！星星最喜欢你了！",
@@ -172,6 +224,7 @@ final class PetStore: ObservableObject {
                 state.happiness = clamp(state.happiness + 4)
                 gainExperience(8)
                 bounceToken += 1
+                state.dailyFeed += 1; state.stamina += 2; showPose("sit")
                 speech = pick(["啊呜啊呜，太好吃啦！",
                                "星星吃饱饱，长得壮壮的！",
                                "谢谢主人投喂，金毛的胃口可是很大的！"])
@@ -191,16 +244,17 @@ final class PetStore: ObservableObject {
             gainExperience(12)
             ballToken += 1
             bounceToken += 1
+            state.dailyBall += 1; state.activity += 2; state.intelligence += 1; showPose("sit")
             speech = pick(["球球！星星叼回来啦！",
                            "再扔一次再扔一次！",
                            "金毛寻回犬，寻回是我的看家本领！",
                            "跑起来耳朵都飞起来啦！"])
         case .rest:
             if isSleeping {
-                isSleeping = false
+                isSleeping = false; pose = "stand"
                 speech = "唔……星星醒啦，陪我玩吧！"
             } else {
-                isSleeping = true
+                isSleeping = true; pose = "sleep"
                 speech = "晚安，星星要做个有肉骨头的梦……"
             }
             gainExperience(2)
@@ -219,6 +273,52 @@ final class PetStore: ObservableObject {
         save()
     }
 
+    func showPose(_ p: String) {
+        pose = p
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) { [weak self] in
+            guard let self, !self.isSleeping else { return }
+            self.pose = "stand"
+        }
+    }
+    func walk() {
+        resetDailyIfNeeded()
+        state.dailyWalk += 1; state.activity += 1; state.stamina += 1
+        walkToken += 1; bounceToken += 1
+        speech = pick(["散步咯，星星闻闻路边的味道！", "走走走，星星带路！", "地板好凉快，星星小跑一下！"])
+        gainExperience(4); save()
+    }
+    func resetDailyIfNeeded() {
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
+        let today = f.string(from: Date())
+        if state.dailyDate != today {
+            state.dailyDate = today; state.dailyPet = 0; state.dailyFeed = 0; state.dailyBall = 0; state.dailyWalk = 0; state.claimedTasks = []
+        }
+    }
+    func claimTask(_ id: String, reward: Int) {
+        resetDailyIfNeeded()
+        guard !state.claimedTasks.contains(id) else { return }
+        state.claimedTasks.append(id); state.coins += reward
+        speech = "任务完成！奖励 \(reward) 金币，星星开心！"
+        heartToken += 1; save()
+    }
+    func buy(item: String) {
+        switch item {
+        case "food":
+            guard state.coins >= 30 else { speech = "金币不够啦，玩球赚金币吧！"; return }
+            state.coins -= 30; state.foodCount += 1; state.fullness = clamp(state.fullness + 15); speech = "买了美味狗粮，星星先尝一口！"
+        case "toy":
+            guard state.coins >= 50 else { speech = "金币不够啦，玩球赚金币吧！"; return }
+            state.coins -= 50; state.toyCount += 1; state.happiness = clamp(state.happiness + 12); state.charm += 2; speech = "新玩具！星星叼着不撒嘴！"
+        case "groom":
+            guard state.coins >= 40 else { speech = "金币不够啦，玩球赚金币吧！"; return }
+            state.coins -= 40; state.grooming = clamp(state.grooming + 30); state.charm += 3; speech = "梳毛美容完成，星星闪闪发亮！"
+        case "diamond":
+            guard state.coins >= 100 else { speech = "金币不够啦，玩球赚金币吧！"; return }
+            state.coins -= 100; state.diamonds += 5; speech = "换到 5 颗钻石，星星的宝藏！"
+        default: return
+        }
+        gainExperience(5); heartToken += 1; save()
+    }
     func rename(to newName: String) {
         let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
