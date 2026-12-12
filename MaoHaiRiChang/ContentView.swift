@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import AVKit
 
 enum AppTab: String, CaseIterable {
     case home = "小窝", walk = "散步", profile = "毛孩", shop = "商店", daily = "日常"
@@ -23,6 +24,7 @@ struct ContentView: View {
     @State private var runToken = 0
     @State private var lastTapTime = Date.distantPast
     @State private var parallaxX: CGFloat = 0
+    @State private var snowPlayer: AVPlayer?
     private let tickTimer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
     private let brown = Color(red: 0.36, green: 0.25, blue: 0.16)
     private let cream = Color(red: 1.0, green: 0.97, blue: 0.91)
@@ -99,8 +101,8 @@ struct ContentView: View {
                 ForEach(PetScene.allCases, id: \.self) { scene in
                     Button { store.switchScene(scene) } label: {
                         HStack(spacing: 3) {
-                            Image(systemName: scene.icon).font(.system(size: 11, weight: .bold))
-                            Text(scene.rawValue).font(.system(size: 13, weight: .bold))
+                            Image(systemName: scene.icon).font(.system(size: 10, weight: .bold))
+                            Text(scene.rawValue).font(.system(size: 12, weight: .bold))
                                 .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                         }
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
@@ -120,7 +122,7 @@ struct ContentView: View {
                         .lineLimit(1)
                 }.foregroundColor(brown)
             }
-            .frame(width: 128)
+            .frame(width: 112)
             .padding(.horizontal, 10).padding(.vertical, 7)
             .background(Color.white.opacity(0.88)).clipShape(Capsule())
         }
@@ -134,6 +136,7 @@ struct ContentView: View {
                 // 暗角 + 底部渐变，前景和文字更突出
                 LinearGradient(colors: [.black.opacity(0.10), .clear, .black.opacity(0.34)],
                                startPoint: .top, endPoint: .bottom)
+                if store.state.scene == .snow { snowfall(size: geo.size) }
                 VStack {
                     HStack(alignment: .top, spacing: 8) {
                         Text(store.state.scene.subtitle)
@@ -225,6 +228,26 @@ struct ContentView: View {
         }
     }
 
+    // 雪地飘雪粒子
+    private func snowfall(size: CGSize) -> some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            Canvas { ctx, canvasSize in
+                for i in 0..<70 {
+                    let seed = Double(i) * 37.7
+                    let speed = 26.0 + Double(i % 5) * 9.0
+                    let x = (seed * 13.3).truncatingRemainder(dividingBy: Double(canvasSize.width))
+                        + sin(t * 0.9 + seed) * 14
+                    let y = (seed * 7.1 + t * speed).truncatingRemainder(dividingBy: Double(canvasSize.height) + 20) - 10
+                    let r = 1.6 + Double(i % 4) * 0.9
+                    ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: r * 2, height: r * 2)),
+                             with: .color(.white.opacity(0.55 + Double(i % 3) * 0.18)))
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
     // MARK: 状态卡
     private var statsCard: some View {
         VStack(spacing: 8) {
@@ -288,6 +311,26 @@ struct ContentView: View {
                 Text("✏️ 改名字").font(.system(size: 16, weight: .bold)).foregroundColor(.white)
                     .frame(maxWidth: .infinity).padding(.vertical, 14)
                     .background(brown).clipShape(Capsule())
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("🎬 星星的回忆").font(.system(size: 19, weight: .heavy, design: .rounded)).foregroundColor(brown)
+                Text("雪地里扑雪撒欢的星星 ❄️").font(.system(size: 13, weight: .semibold)).foregroundColor(brown.opacity(0.7))
+                if let player = snowPlayer {
+                    VideoPlayer(player: player)
+                        .frame(height: 320)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                        .shadow(color: .black.opacity(0.16), radius: 8, y: 4)
+                } else {
+                    Text("回忆视频加载中…").font(.system(size: 14)).foregroundColor(brown.opacity(0.6))
+                        .frame(maxWidth: .infinity).padding(.vertical, 40)
+                        .background(Color.white.opacity(0.7)).clipShape(RoundedRectangle(cornerRadius: 20))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onAppear {
+                if snowPlayer == nil, let url = Bundle.main.url(forResource: "xingxing_snow", withExtension: "mp4") {
+                    snowPlayer = AVPlayer(url: url)
+                }
             }
             Text("狗粮库存 \(store.state.foodCount) · 玩具库存 \(store.state.toyCount)")
                 .font(.system(size: 14, weight: .semibold)).foregroundColor(brown.opacity(0.75))

@@ -20,6 +20,10 @@
 		AA0000000000000000000015 /* bg_town.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000015 /* bg_town.jpg */; };
 		AA0000000000000000000016 /* xingxing_icon.png in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000016 /* xingxing_icon.png */; };
 		AA0000000000000000000017 /* XingxingPhotoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000017 /* XingxingPhotoView.swift */; };
+		AA0000000000000000000018 /* xingxing_walk.png in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000018 /* xingxing_walk.png */; };
+		AA0000000000000000000019 /* xingxing_run.png in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000019 /* xingxing_run.png */; };
+		AA0000000000000000000020 /* bg_snow.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000020 /* bg_snow.jpg */; };
+		AA0000000000000000000021 /* xingxing_snow.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000021 /* xingxing_snow.mp4 */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -37,6 +41,10 @@
 		AB0000000000000000000015 /* bg_town.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bg_town.jpg; sourceTree = "<group>"; };
 		AB0000000000000000000016 /* xingxing_icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = xingxing_icon.png; sourceTree = "<group>"; };
 		AB0000000000000000000017 /* XingxingPhotoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XingxingPhotoView.swift; sourceTree = "<group>"; };
+		AB0000000000000000000018 /* xingxing_walk.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = xingxing_walk.png; sourceTree = "<group>"; };
+		AB0000000000000000000019 /* xingxing_run.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = xingxing_run.png; sourceTree = "<group>"; };
+		AB0000000000000000000020 /* bg_snow.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bg_snow.jpg; sourceTree = "<group>"; };
+		AB0000000000000000000021 /* xingxing_snow.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = xingxing_snow.mp4; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -82,6 +90,10 @@
 				AB0000000000000000000014 /* bg_garden.jpg */,
 				AB0000000000000000000015 /* bg_town.jpg */,
 				AB0000000000000000000016 /* xingxing_icon.png */,
+				AB0000000000000000000018 /* xingxing_walk.png */,
+				AB0000000000000000000019 /* xingxing_run.png */,
+				AB0000000000000000000020 /* bg_snow.jpg */,
+				AB0000000000000000000021 /* xingxing_snow.mp4 */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -160,6 +172,10 @@
 				AA0000000000000000000014 /* bg_garden.jpg in Resources */,
 				AA0000000000000000000015 /* bg_town.jpg in Resources */,
 				AA0000000000000000000016 /* xingxing_icon.png in Resources */,
+				AA0000000000000000000018 /* xingxing_walk.png in Resources */,
+				AA0000000000000000000019 /* xingxing_run.png in Resources */,
+				AA0000000000000000000020 /* bg_snow.jpg in Resources */,
+				AA0000000000000000000021 /* xingxing_snow.mp4 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

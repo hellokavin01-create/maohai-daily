@@ -6,12 +6,14 @@ enum PetScene: String, CaseIterable, Codable {
     case home = "小窝"
     case garden = "花园"
     case town = "小镇"
+    case snow = "雪地"
 
     var icon: String {
         switch self {
         case .home: return "house.fill"
         case .garden: return "leaf.fill"
         case .town: return "building.2.fill"
+        case .snow: return "snowflake"
         }
     }
 
@@ -20,10 +22,11 @@ enum PetScene: String, CaseIterable, Codable {
         case .home: return "客厅 · 悠闲陪伴"
         case .garden: return "花园 · 晒太阳打滚"
         case .town: return "小镇 · 黄昏散步"
+        case .snow: return "雪地 · 扑雪撒欢"
         }
     }
     var backgroundName: String {
-        switch self { case .home: return "bg_home"; case .garden: return "bg_garden"; case .town: return "bg_town" }
+        switch self { case .home: return "bg_home"; case .garden: return "bg_garden"; case .town: return "bg_town"; case .snow: return "bg_snow" }
     }
 
     var skyColors: [Color] {
@@ -37,6 +40,9 @@ enum PetScene: String, CaseIterable, Codable {
         case .town:
             return [Color(red: 0.72, green: 0.88, blue: 1.0),
                     Color(red: 1.0, green: 0.90, blue: 0.78)]
+        case .snow:
+            return [Color(red: 0.82, green: 0.90, blue: 1.0),
+                    Color(red: 0.96, green: 0.98, blue: 1.0)]
         }
     }
 
@@ -45,6 +51,7 @@ enum PetScene: String, CaseIterable, Codable {
         case .home: return Color(red: 0.96, green: 0.82, blue: 0.62)
         case .garden: return Color(red: 0.62, green: 0.85, blue: 0.55)
         case .town: return Color(red: 0.92, green: 0.86, blue: 0.74)
+        case .snow: return Color(red: 0.97, green: 0.98, blue: 1.0)
         }
     }
 
@@ -53,6 +60,7 @@ enum PetScene: String, CaseIterable, Codable {
         case .home: return ["🪴", "🛋️", "🧸"]
         case .garden: return ["🌻", "🌷", "🦋"]
         case .town: return ["🏠", "🌳", "☁️"]
+        case .snow: return ["❄️", "⛄", "🌲"]
         }
     }
 }
@@ -268,6 +276,7 @@ final class PetStore: ObservableObject {
         case .home: speech = "回到小窝啦，星星的专属地毯最舒服！"
         case .garden: speech = "花园的太阳暖洋洋，星星想打滚！"
         case .town: speech = "去小镇散步咯，星星走路带风！"
+        case .snow: speech = "下雪啦！星星要在雪地里扑雪打滚！"
         }
         bounceToken += 1
         save()

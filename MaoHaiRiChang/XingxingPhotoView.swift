@@ -24,14 +24,19 @@ struct XingxingPhotoView: View {
     @State private var dogX: CGFloat = 0
     @State private var walkingUntil: Date = .distantPast
     @State private var walkDirection: CGFloat = 1
+    @State private var runningUntil: Date = .distantPast
 
+    private var isRunning: Bool { Date() < runningUntil && !isSleeping }
+    private var isWalking: Bool { Date() < walkingUntil && !isSleeping }
     private var imageName: String {
         if isSleeping || pose == "sleep" { return "xingxing_sleep" }
+        if isRunning { return "xingxing_run" }
+        if isWalking { return "xingxing_walk" }
         return pose == "sit" ? "xingxing_sit" : "xingxing_stand"
     }
-    private var uiImage: UIImage? {
-        if let img = UIImage(named: imageName) { return img }
-        if let path = Bundle.main.path(forResource: imageName, ofType: "png") {
+    private func loadPose(_ name: String) -> UIImage? {
+        if let img = UIImage(named: name) { return img }
+        if let path = Bundle.main.path(forResource: name, ofType: "png") {
             return UIImage(contentsOfFile: path)
         }
         return nil
@@ -51,8 +56,8 @@ struct XingxingPhotoView: View {
             // 待机缓慢上下浮动
             let bob = CGFloat(2.6 * calm * sin(t * 2 * .pi / 2.8))
             // 走路弹跳 + 前倾
-            let walking = Date() < walkingUntil && !isSleeping
-            let walkBounce = walking ? CGFloat(-abs(sin(t * 9.0)) * 11) : 0
+            let walking = isWalking || isRunning
+            let walkBounce = walking ? CGFloat(-abs(sin(t * (isRunning ? 13.0 : 9.0))) * (isRunning ? 17 : 11)) : 0
             let walkLean = walking ? Double(walkDirection) * 2.6 : 0
             let lift = bounceY + walkBounce
             let shadowScale = max(0.55, 1.0 + lift / 90.0)
@@ -65,17 +70,21 @@ struct XingxingPhotoView: View {
                     .blur(radius: 7)
                     .offset(x: dogX, y: dogHeight * 0.50)
 
-                if let img = uiImage {
+                if let img = loadPose(imageName) ?? loadPose("xingxing_stand") {
+                    // walk 图朝左、run 图朝右，按移动方向水平翻转
+                    let sidePose = imageName == "xingxing_walk" || imageName == "xingxing_run"
+                    let nativeFacing: CGFloat = imageName == "xingxing_walk" ? -1 : 1
+                    let flip: CGFloat = sidePose ? walkDirection * nativeFacing : 1
                     Image(uiImage: img)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: isSleeping ? dogHeight * 1.25 : dogHeight * 0.86,
-                               height: dogHeight)
-                        .scaleEffect(x: 2 - breath, y: breath, anchor: .bottom)
+                        .frame(width: isSleeping ? dogHeight * 1.25 : (sidePose ? dogHeight * 1.18 : dogHeight * 0.86),
+                               height: sidePose ? dogHeight * 0.78 : dogHeight)
+                        .scaleEffect(x: flip * CGFloat(2 - breath), y: breath, anchor: .bottom)
                         .rotationEffect(.degrees(sway + headTilt + walkLean + wiggle), anchor: .bottom)
                         .rotation3DEffect(.degrees(Double(tilt.width) / 5.5), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
                         .rotation3DEffect(.degrees(Double(-tilt.height) / 10), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
-                        .offset(x: dogX + tilt.width * 0.4, y: lift + bob + tilt.height * 0.2)
+                        .offset(x: dogX + tilt.width * 0.4, y: lift + bob + tilt.height * 0.2 + (sidePose ? dogHeight * 0.11 : 0))
                         .shadow(color: .black.opacity(0.28), radius: 13, x: 0, y: 12)
                         .animation(.easeInOut(duration: 0.22), value: imageName)
                 } else {
@@ -125,7 +134,8 @@ struct XingxingPhotoView: View {
         }
         .onChange(of: bounceToken) { _ in jump(height: -27) }
         .onChange(of: runToken) { _ in
-            walkingUntil = Date().addingTimeInterval(0.8)
+            runningUntil = Date().addingTimeInterval(0.9)
+            walkingUntil = Date().addingTimeInterval(0.9)
             jump(height: -46)
         }
         .onChange(of: heartToken) { _ in
