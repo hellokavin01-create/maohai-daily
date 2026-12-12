@@ -24,6 +24,22 @@
 		AA0000000000000000000019 /* xingxing_run.png in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000019 /* xingxing_run.png */; };
 		AA0000000000000000000020 /* bg_snow.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000020 /* bg_snow.jpg */; };
 		AA0000000000000000000021 /* xingxing_snow.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000021 /* xingxing_snow.mp4 */; };
+		AA000000000000000000000030 /* AlbumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000030 /* AlbumView.swift */; };
+		AA000000000000000000000031 /* GamesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000031 /* GamesView.swift */; };
+		AA000000000000000000000032 /* album_sheet1.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000032 /* album_sheet1.jpg */; };
+		AA000000000000000000000033 /* album_sheet2.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000033 /* album_sheet2.jpg */; };
+		AA000000000000000000000034 /* album_sheet3.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000034 /* album_sheet3.jpg */; };
+		AA000000000000000000000035 /* album_sheet4.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000035 /* album_sheet4.jpg */; };
+		AA000000000000000000000036 /* album_sheet5.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000036 /* album_sheet5.jpg */; };
+		AA000000000000000000000037 /* album_sheet6.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000037 /* album_sheet6.jpg */; };
+		AA000000000000000000000038 /* album_sheet7.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000038 /* album_sheet7.jpg */; };
+		AA000000000000000000000039 /* xingxing_lie.png in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000039 /* xingxing_lie.png */; };
+		AA000000000000000000000040 /* xingxing_boardwalk.png in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000040 /* xingxing_boardwalk.png */; };
+		AA000000000000000000000041 /* xingxing_snowface.png in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000041 /* xingxing_snowface.png */; };
+		AA000000000000000000000042 /* friend_samoyed.png in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000042 /* friend_samoyed.png */; };
+		AA000000000000000000000043 /* friend_brown.png in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000043 /* friend_brown.png */; };
+		AA000000000000000000000044 /* bg_saltlake.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000044 /* bg_saltlake.jpg */; };
+		AA000000000000000000000045 /* xingxing_memory2.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000045 /* xingxing_memory2.mp4 */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -45,6 +61,22 @@
 		AB0000000000000000000019 /* xingxing_run.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = xingxing_run.png; sourceTree = "<group>"; };
 		AB0000000000000000000020 /* bg_snow.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bg_snow.jpg; sourceTree = "<group>"; };
 		AB0000000000000000000021 /* xingxing_snow.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = xingxing_snow.mp4; sourceTree = "<group>"; };
+		AB000000000000000000000030 /* AlbumView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumView.swift; sourceTree = "<group>"; };
+		AB000000000000000000000031 /* GamesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GamesView.swift; sourceTree = "<group>"; };
+		AB000000000000000000000032 /* album_sheet1.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = album_sheet1.jpg; sourceTree = "<group>"; };
+		AB000000000000000000000033 /* album_sheet2.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = album_sheet2.jpg; sourceTree = "<group>"; };
+		AB000000000000000000000034 /* album_sheet3.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = album_sheet3.jpg; sourceTree = "<group>"; };
+		AB000000000000000000000035 /* album_sheet4.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = album_sheet4.jpg; sourceTree = "<group>"; };
+		AB000000000000000000000036 /* album_sheet5.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = album_sheet5.jpg; sourceTree = "<group>"; };
+		AB000000000000000000000037 /* album_sheet6.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = album_sheet6.jpg; sourceTree = "<group>"; };
+		AB000000000000000000000038 /* album_sheet7.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = album_sheet7.jpg; sourceTree = "<group>"; };
+		AB000000000000000000000039 /* xingxing_lie.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = xingxing_lie.png; sourceTree = "<group>"; };
+		AB000000000000000000000040 /* xingxing_boardwalk.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = xingxing_boardwalk.png; sourceTree = "<group>"; };
+		AB000000000000000000000041 /* xingxing_snowface.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = xingxing_snowface.png; sourceTree = "<group>"; };
+		AB000000000000000000000042 /* friend_samoyed.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = friend_samoyed.png; sourceTree = "<group>"; };
+		AB000000000000000000000043 /* friend_brown.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = friend_brown.png; sourceTree = "<group>"; };
+		AB000000000000000000000044 /* bg_saltlake.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bg_saltlake.jpg; sourceTree = "<group>"; };
+		AB000000000000000000000045 /* xingxing_memory2.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = xingxing_memory2.mp4; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,6 +107,8 @@
 				AB0000000000000000000004 /* GoldenRetrieverView.swift */,
 				AB0000000000000000000005 /* Assets.xcassets */,
 				AB0000000000000000000017 /* XingxingPhotoView.swift */,
+				AB000000000000000000000030 /* AlbumView.swift */,
+				AB000000000000000000000031 /* GamesView.swift */,
 				AC0000000000000000000004 /* Resources */,
 			);
 			path = MaoHaiRiChang;
@@ -94,6 +128,20 @@
 				AB0000000000000000000019 /* xingxing_run.png */,
 				AB0000000000000000000020 /* bg_snow.jpg */,
 				AB0000000000000000000021 /* xingxing_snow.mp4 */,
+				AB000000000000000000000032 /* album_sheet1.jpg */,
+				AB000000000000000000000033 /* album_sheet2.jpg */,
+				AB000000000000000000000034 /* album_sheet3.jpg */,
+				AB000000000000000000000035 /* album_sheet4.jpg */,
+				AB000000000000000000000036 /* album_sheet5.jpg */,
+				AB000000000000000000000037 /* album_sheet6.jpg */,
+				AB000000000000000000000038 /* album_sheet7.jpg */,
+				AB000000000000000000000039 /* xingxing_lie.png */,
+				AB000000000000000000000040 /* xingxing_boardwalk.png */,
+				AB000000000000000000000041 /* xingxing_snowface.png */,
+				AB000000000000000000000042 /* friend_samoyed.png */,
+				AB000000000000000000000043 /* friend_brown.png */,
+				AB000000000000000000000044 /* bg_saltlake.jpg */,
+				AB000000000000000000000045 /* xingxing_memory2.mp4 */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -176,6 +224,20 @@
 				AA0000000000000000000019 /* xingxing_run.png in Resources */,
 				AA0000000000000000000020 /* bg_snow.jpg in Resources */,
 				AA0000000000000000000021 /* xingxing_snow.mp4 in Resources */,
+				AA000000000000000000000032 /* album_sheet1.jpg in Resources */,
+				AA000000000000000000000033 /* album_sheet2.jpg in Resources */,
+				AA000000000000000000000034 /* album_sheet3.jpg in Resources */,
+				AA000000000000000000000035 /* album_sheet4.jpg in Resources */,
+				AA000000000000000000000036 /* album_sheet5.jpg in Resources */,
+				AA000000000000000000000037 /* album_sheet6.jpg in Resources */,
+				AA000000000000000000000038 /* album_sheet7.jpg in Resources */,
+				AA000000000000000000000039 /* xingxing_lie.png in Resources */,
+				AA000000000000000000000040 /* xingxing_boardwalk.png in Resources */,
+				AA000000000000000000000041 /* xingxing_snowface.png in Resources */,
+				AA000000000000000000000042 /* friend_samoyed.png in Resources */,
+				AA000000000000000000000043 /* friend_brown.png in Resources */,
+				AA000000000000000000000044 /* bg_saltlake.jpg in Resources */,
+				AA000000000000000000000045 /* xingxing_memory2.mp4 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -191,6 +253,8 @@
 				AA0000000000000000000003 /* PetStore.swift in Sources */,
 				AA0000000000000000000004 /* GoldenRetrieverView.swift in Sources */,
 				AA0000000000000000000017 /* XingxingPhotoView.swift in Sources */,
+				AA000000000000000000000030 /* AlbumView.swift in Sources */,
+				AA000000000000000000000031 /* GamesView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

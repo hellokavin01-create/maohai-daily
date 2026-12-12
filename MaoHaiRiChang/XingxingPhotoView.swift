@@ -13,6 +13,11 @@ struct XingxingPhotoView: View {
     var targetX: CGFloat = 0
     var runToken: Int = 0
     var dogHeight: CGFloat = 300
+    var accessory: String = ""
+    var bathToken: Int = 0
+    var brushToken: Int = 0
+    var trickToken: Int = 0
+    var trickName: String = ""
     @Binding var parallaxX: CGFloat
 
     @State private var bounceY: CGFloat = 0
@@ -25,6 +30,10 @@ struct XingxingPhotoView: View {
     @State private var walkingUntil: Date = .distantPast
     @State private var walkDirection: CGFloat = 1
     @State private var runningUntil: Date = .distantPast
+    @State private var showBubbles: Bool = false
+    @State private var trickSpin: Double = 0
+    @State private var trickRoll: Double = 0
+    @State private var pawUp: Bool = false
 
     private var isRunning: Bool { Date() < runningUntil && !isSleeping }
     private var isWalking: Bool { Date() < walkingUntil && !isSleeping }
@@ -32,7 +41,13 @@ struct XingxingPhotoView: View {
         if isSleeping || pose == "sleep" { return "xingxing_sleep" }
         if isRunning { return "xingxing_run" }
         if isWalking { return "xingxing_walk" }
-        return pose == "sit" ? "xingxing_sit" : "xingxing_stand"
+        switch pose {
+        case "sit": return "xingxing_sit"
+        case "lie": return "xingxing_lie"
+        case "boardwalk": return "xingxing_boardwalk"
+        case "snowface": return "xingxing_snowface"
+        default: return "xingxing_stand"
+        }
     }
     private func loadPose(_ name: String) -> UIImage? {
         if let img = UIImage(named: name) { return img }
@@ -81,12 +96,30 @@ struct XingxingPhotoView: View {
                         .frame(width: isSleeping ? dogHeight * 1.25 : (sidePose ? dogHeight * 1.18 : dogHeight * 0.86),
                                height: sidePose ? dogHeight * 0.78 : dogHeight)
                         .scaleEffect(x: flip * CGFloat(2 - breath), y: breath, anchor: .bottom)
-                        .rotationEffect(.degrees(sway + headTilt + walkLean + wiggle), anchor: .bottom)
+                        .rotationEffect(.degrees(sway + headTilt + walkLean + wiggle + trickRoll), anchor: .bottom)
+                        .rotation3DEffect(.degrees(trickSpin), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
                         .rotation3DEffect(.degrees(Double(tilt.width) / 5.5), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
                         .rotation3DEffect(.degrees(Double(-tilt.height) / 10), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
                         .offset(x: dogX + tilt.width * 0.4, y: lift + bob + tilt.height * 0.2 + (sidePose ? dogHeight * 0.11 : 0))
                         .shadow(color: .black.opacity(0.28), radius: 13, x: 0, y: 12)
                         .animation(.easeInOut(duration: 0.22), value: imageName)
+                    accessoryOverlay
+                        .offset(x: dogX + tilt.width * 0.4, y: lift + bob + tilt.height * 0.2)
+                    if showBubbles {
+                        ZStack {
+                            ForEach(0..<14, id: \.self) { i in
+                                Text("🫧").font(.system(size: CGFloat(18 + (i % 4) * 7)))
+                                    .offset(x: dogX + CGFloat((i * 53) % 170 - 85),
+                                            y: -dogHeight * 0.42 + CGFloat((i * 37) % 150))
+                                    .opacity(0.9)
+                            }
+                        }.transition(.opacity)
+                    }
+                    if pawUp {
+                        Text("🐾").font(.system(size: 46))
+                            .offset(x: dogX + 78, y: -dogHeight * 0.18)
+                            .transition(.scale)
+                    }
                 } else {
                     GoldenRetrieverView(isSleeping: isSleeping, bounceToken: bounceToken,
                                         heartToken: heartToken, ballToken: ballToken)
@@ -149,6 +182,28 @@ struct XingxingPhotoView: View {
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { showHearts = false }
         }
+        .onChange(of: bathToken) { _ in
+            showBubbles = true
+            jump(height: -22)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { showBubbles = false }
+        }
+        .onChange(of: brushToken) { _ in jump(height: -14) }
+        .onChange(of: trickToken) { _ in
+            switch trickName {
+            case "spin":
+                withAnimation(.easeInOut(duration: 0.9)) { trickSpin += 360 }
+                jump(height: -30)
+            case "handshake":
+                pawUp = true; jump(height: -16)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { pawUp = false }
+            case "playdead":
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { trickRoll = 72 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) { trickRoll = 0 }
+                }
+            default: jump(height: -20)
+            }
+        }
         .onChange(of: ballToken) { _ in
             showBall = true
             ballOffset = CGSize(width: 155, height: -55)
@@ -156,6 +211,74 @@ struct XingxingPhotoView: View {
                 ballOffset = CGSize(width: dogX + 42, height: dogHeight * 0.36)
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { showBall = false }
+        }
+    }
+
+    @ViewBuilder private var accessoryOverlay: some View {
+        // 装扮叠加：按姿态大致定位头部/脖子（以站立图为基准微调）
+        let headY = -dogHeight * 0.40
+        let neckY = -dogHeight * 0.24
+        switch accessory {
+        case "scarf":
+            ZStack {
+                Capsule().fill(Color(red: 0.85, green: 0.25, blue: 0.28))
+                    .frame(width: dogHeight * 0.34, height: 26)
+                Capsule().fill(Color(red: 0.95, green: 0.75, blue: 0.30))
+                    .frame(width: dogHeight * 0.34, height: 7).offset(y: 6)
+                RoundedRectangle(cornerRadius: 6).fill(Color(red: 0.85, green: 0.25, blue: 0.28))
+                    .frame(width: 24, height: 58).offset(x: dogHeight * 0.13, y: 34)
+            }.offset(y: neckY).shadow(color: .black.opacity(0.2), radius: 4, y: 3)
+        case "hat":
+            ZStack {
+                Ellipse().fill(Color(red: 0.25, green: 0.45, blue: 0.75))
+                    .frame(width: dogHeight * 0.36, height: 22)
+                RoundedRectangle(cornerRadius: 14).fill(Color(red: 0.30, green: 0.52, blue: 0.82))
+                    .frame(width: dogHeight * 0.24, height: 52).offset(y: -26)
+                Circle().fill(Color.white).frame(width: 18, height: 18).offset(y: -56)
+            }.offset(y: headY - 14).rotationEffect(.degrees(-8))
+        case "glasses":
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(0.82)).frame(width: 52, height: 34)
+                Rectangle().fill(Color.black).frame(width: 16, height: 6)
+                RoundedRectangle(cornerRadius: 12).fill(Color.black.opacity(0.82)).frame(width: 52, height: 34)
+            }.offset(y: headY + 16)
+        case "bow":
+            ZStack {
+                Ellipse().fill(Color(red: 0.96, green: 0.45, blue: 0.65))
+                    .frame(width: 44, height: 30).rotationEffect(.degrees(-28)).offset(x: -20)
+                Ellipse().fill(Color(red: 0.96, green: 0.45, blue: 0.65))
+                    .frame(width: 44, height: 30).rotationEffect(.degrees(28)).offset(x: 20)
+                Circle().fill(Color(red: 0.90, green: 0.30, blue: 0.52)).frame(width: 18, height: 18)
+            }.offset(x: dogHeight * 0.16, y: headY - 8)
+        case "crown":
+            ZStack {
+                Path { p in
+                    p.move(to: CGPoint(x: 0, y: 34)); p.addLine(to: CGPoint(x: 0, y: 8))
+                    p.addLine(to: CGPoint(x: 16, y: 24)); p.addLine(to: CGPoint(x: 32, y: 2))
+                    p.addLine(to: CGPoint(x: 48, y: 24)); p.addLine(to: CGPoint(x: 64, y: 8))
+                    p.addLine(to: CGPoint(x: 64, y: 34)); p.closeSubpath()
+                }.fill(LinearGradient(colors: [Color(red: 1.0, green: 0.85, blue: 0.30),
+                                               Color(red: 0.90, green: 0.62, blue: 0.12)],
+                                      startPoint: .top, endPoint: .bottom))
+                .frame(width: 64, height: 36)
+                Circle().fill(Color.red).frame(width: 9, height: 9).offset(y: 8)
+                Circle().fill(Color.blue).frame(width: 7, height: 7).offset(x: -18, y: 10)
+                Circle().fill(Color.green).frame(width: 7, height: 7).offset(x: 18, y: 10)
+            }.offset(y: headY - 26).rotationEffect(.degrees(-6))
+            .shadow(color: .black.opacity(0.2), radius: 4, y: 3)
+        case "wings":
+            ZStack {
+                Ellipse().fill(Color.white.opacity(0.92)).frame(width: 92, height: 40)
+                    .rotationEffect(.degrees(-32)).offset(x: -dogHeight * 0.24, y: -6)
+                Ellipse().fill(Color.white.opacity(0.85)).frame(width: 78, height: 34)
+                    .rotationEffect(.degrees(-14)).offset(x: -dogHeight * 0.22, y: 16)
+                Ellipse().fill(Color.white.opacity(0.92)).frame(width: 92, height: 40)
+                    .rotationEffect(.degrees(32)).offset(x: dogHeight * 0.24, y: -6)
+                Ellipse().fill(Color.white.opacity(0.85)).frame(width: 78, height: 34)
+                    .rotationEffect(.degrees(14)).offset(x: dogHeight * 0.22, y: 16)
+            }.offset(y: neckY + 6).shadow(color: .black.opacity(0.18), radius: 5, y: 3)
+        default:
+            EmptyView()
         }
     }
 
