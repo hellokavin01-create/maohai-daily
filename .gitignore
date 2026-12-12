@@ -1,0 +1,6 @@
+build/
+*.ipa
+.DS_Store
+xcuserdata/
+# App 图标由 scripts/make_icon.py 在 CI 编译前生成，不进仓库
+MaoHaiRiChang/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png
