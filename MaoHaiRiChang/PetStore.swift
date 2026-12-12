@@ -443,7 +443,8 @@ final class PetStore: ObservableObject {
             let price = Self.accessoryPrices[id] ?? 999
             guard state.coins >= price else { speech = "金币不够啦，陪星星玩小游戏赚金币吧！"; return }
             state.coins -= price
-        } state.ownedAccessories.append(id); state.equippedAccessory = id
+        }
+        state.ownedAccessories.append(id); state.equippedAccessory = id
         state.charm += 5; gainExperience(6); heartToken += 1
         speech = "新装扮到手！星星戴上啦，快看看！"
         checkAchievements(); save()
